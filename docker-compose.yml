@@ -1,0 +1,39 @@
+# ============================================================================
+# EstatePulse — full stack (app + PostgreSQL)
+#   docker compose up --build
+# ============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app_db
+      PAYMENT_SECRET: ${PAYMENT_SECRET:-change-me-in-production}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+    ports:
+      - "3000:3000"
+    # Apply schema migrations on startup before serving.
+    command: >
+      sh -c "npx drizzle-kit push && node_modules/.bin/next start"
+
+volumes:
+  pgdata:
