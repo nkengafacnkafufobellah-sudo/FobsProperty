@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EstatePulse</string>
+    <string name="title_activity_main">EstatePulse</string>
+    <string name="package_name">io.estatepulse.app</string>
+    <string name="custom_url_scheme">io.estatepulse.app</string>
+</resources>
